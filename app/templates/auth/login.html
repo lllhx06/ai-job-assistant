@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+    <section class="auth-card">
+        <span class="eyebrow">第二步：账号系统</span>
+        <h1>登录你的求职工作台</h1>
+        <p>先完成登录，我们后续做的 JD 分析、简历优化、模拟面试结果，才能和你的账号绑定起来。</p>
+
+        <form data-auth-form data-endpoint="/api/v1/auth/login" data-redirect="/dashboard/">
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input class="form-input" id="email" name="email" type="email" placeholder="请输入邮箱" required>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input class="form-input" id="password" name="password" type="password" placeholder="请输入密码" required>
+            </div>
+            <div class="form-actions">
+                <button class="button button-primary" type="submit">立即登录</button>
+                <a class="page-link" href="{{ url_for('auth_pages.register_page') }}">还没有账号？去注册</a>
+            </div>
+            <div class="form-message" data-role="form-message"></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

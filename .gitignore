@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment files
+.env
+
+# Local database and uploads
+storage/*
+!storage/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Temporary export artifacts
+tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db

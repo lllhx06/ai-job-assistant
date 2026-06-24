@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}面试题生成 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="workspace-shell">
+    <aside class="workspace-sidebar">
+        <div class="workspace-brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <strong>AI求职助手</strong>
+                <span>求职准备工作台</span>
+            </div>
+        </div>
+
+        <nav class="workspace-menu">
+            <a class="workspace-menu-item" href="{{ url_for('dashboard.index') }}">
+                <span class="workspace-menu-icon">01</span>
+                <span>总览工作台</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('jd_pages.index') }}">
+                <span class="workspace-menu-icon">02</span>
+                <span>岗位 JD 分析</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('intro_pages.index') }}">
+                <span class="workspace-menu-icon">03</span>
+                <span>自我介绍生成</span>
+            </a>
+            <a class="workspace-menu-item is-active" href="{{ url_for('interview_pages.index') }}">
+                <span class="workspace-menu-icon">04</span>
+                <span>面试题生成</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('resume_pages.index') }}">
+                <span class="workspace-menu-icon">05</span>
+                <span>简历优化</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('mock_interview_pages.index') }}">
+                <span class="workspace-menu-icon">06</span>
+                <span>模拟面试</span>
+            </a>
+        </nav>
+
+        <div class="workspace-sidebar-card">
+            <span class="eyebrow">使用提示</span>
+            <h3>输入越具体越好</h3>
+            <p>如果只填写岗位名称，系统会给通用高频题；如果再补充 JD，题目会更贴近真实面试场景。</p>
+            <button class="button button-secondary workspace-logout" type="button" data-action="logout-button">退出登录</button>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+        <header class="workspace-topbar">
+            <div>
+                <span class="eyebrow">第六步：第三个 AI 核心功能</span>
+                <h1>面试题生成</h1>
+                <p>根据目标岗位提前生成高频面试题、标准答案和追问方向，帮助你把准备从“知道可能会问什么”升级到“知道该怎么答”。</p>
+            </div>
+            <div class="workspace-topbar-actions">
+                <a class="button button-secondary" href="{{ url_for('dashboard.index') }}">返回工作台</a>
+            </div>
+        </header>
+
+        <section class="jd-layout">
+            <article class="jd-editor-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">输入岗位信息</span>
+                        <h2>生成更贴近岗位的面试题</h2>
+                    </div>
+                </div>
+                <p class="jd-helper-text">岗位名称必填，JD 内容选填。补充 JD 后，题目和追问通常会更精准。</p>
+
+                <form data-interview-form>
+                    <div class="form-group">
+                        <label for="interview-role-name">岗位名称</label>
+                        <input class="form-input" id="interview-role-name" name="role_name" type="text" placeholder="例如：Python 后端开发实习生" value="{{ prefill_role_name or '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interview-jd-text">岗位 JD（可选）</label>
+                        <textarea
+                            class="form-textarea intro-textarea"
+                            id="interview-jd-text"
+                            name="jd_text"
+                            placeholder="可补充岗位职责、任职要求、技术栈、加分项等信息，让题目更贴近真实面试。"
+                        >{{ prefill_jd_text or "" }}</textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="button button-primary" type="submit">生成面试题</button>
+                        <button class="button button-secondary" type="button" data-action="fill-interview-demo">填入演示信息</button>
+                    </div>
+
+                    <div class="form-message" data-role="interview-form-message"></div>
+                </form>
+            </article>
+
+            <article class="jd-result-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">生成结果</span>
+                        <h2>这里会展示结构化面试题</h2>
+                    </div>
+                </div>
+
+                <div class="jd-empty-state" data-role="interview-empty-state">
+                    <h3>还没有生成结果</h3>
+                    <p>提交岗位名称后，系统会输出分类题目、标准答案方向、面试官追问和准备建议。</p>
+                </div>
+
+                <div class="jd-result-content" data-role="interview-result-content" hidden>
+                    <div class="result-toolbar" data-role="interview-export-toolbar" hidden>
+                        <button class="button button-secondary" type="button" data-role="copy-result-button">复制结果</button>
+                        <button class="button button-secondary" type="button" data-role="share-result-button">分享结果</button>
+                        <a class="button button-secondary" data-role="interview-export-link" href="#" download>导出 TXT</a>
+                        <a class="button button-secondary" data-role="export-pdf-link" href="#" download>导出 PDF</a>
+                    </div>
+
+                    <section class="jd-result-section">
+                        <h3>面试准备判断</h3>
+                        <p data-role="interview-summary"></p>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>结果说明</h3>
+                        <p data-role="interview-source-note"></p>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>目标岗位</h3>
+                        <p data-role="interview-role-label"></p>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>高频题目</h3>
+                        <div class="interview-group-list" data-role="interview-groups"></div>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>准备建议</h3>
+                        <div class="jd-stack-list" data-role="interview-prep-tips"></div>
+                    </section>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}

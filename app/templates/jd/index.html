@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}岗位 JD 分析 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="workspace-shell">
+    <aside class="workspace-sidebar">
+        <div class="workspace-brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <strong>AI求职助手</strong>
+                <span>求职准备工作台</span>
+            </div>
+        </div>
+
+        <nav class="workspace-menu">
+            <a class="workspace-menu-item" href="{{ url_for('dashboard.index') }}">
+                <span class="workspace-menu-icon">01</span>
+                <span>总览工作台</span>
+            </a>
+            <a class="workspace-menu-item is-active" href="{{ url_for('jd_pages.index') }}">
+                <span class="workspace-menu-icon">02</span>
+                <span>岗位 JD 分析</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('intro_pages.index') }}">
+                <span class="workspace-menu-icon">03</span>
+                <span>自我介绍生成</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('interview_pages.index') }}">
+                <span class="workspace-menu-icon">04</span>
+                <span>面试题生成</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('resume_pages.index') }}">
+                <span class="workspace-menu-icon">05</span>
+                <span>简历优化</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('mock_interview_pages.index') }}">
+                <span class="workspace-menu-icon">06</span>
+                <span>模拟面试</span>
+            </a>
+        </nav>
+
+        <div class="workspace-sidebar-card">
+            <span class="eyebrow">分析提示</span>
+            <h3>怎么输入更好</h3>
+            <p>尽量粘贴完整 JD，包括岗位职责、任职要求、加分项和技术栈，这样分析结果会更准确。</p>
+            <button class="button button-secondary workspace-logout" type="button" data-action="logout-button">退出登录</button>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+        <header class="workspace-topbar">
+            <div>
+                <span class="eyebrow">第四步：第一个 AI 核心功能</span>
+                <h1>岗位 JD 分析</h1>
+                <p>先看懂企业真正想要什么，再决定该怎么准备技能、简历和面试表达。这是求职闭环的第一步。</p>
+            </div>
+            <div class="workspace-topbar-actions">
+                <a class="button button-secondary" href="{{ url_for('dashboard.index') }}">返回工作台</a>
+            </div>
+        </header>
+
+        <section class="jd-layout">
+            <article class="jd-editor-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">输入岗位信息</span>
+                        <h2>把目标岗位 JD 粘贴进来</h2>
+                    </div>
+                </div>
+                <p class="jd-helper-text">
+                    示例内容包括：岗位职责、岗位要求、技术栈、学历要求、加分项等。
+                </p>
+
+                <form data-jd-form>
+                    <div class="form-group">
+                        <label for="jd-text">岗位 JD</label>
+                        <textarea
+                            class="form-textarea jd-textarea"
+                            id="jd-text"
+                            name="jd_text"
+                            placeholder="例如：负责 Web 后端接口开发，熟悉 Python/Flask/MySQL，具备良好的项目实践能力与沟通能力……"
+                            required
+                        >{{ prefill_jd_text or "" }}</textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="button button-primary" type="submit">开始分析</button>
+                        <button class="button button-secondary" type="button" data-action="fill-jd-demo">填入演示 JD</button>
+                    </div>
+
+                    <div class="form-message" data-role="jd-form-message"></div>
+                </form>
+            </article>
+
+            <article class="jd-result-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">分析结果</span>
+                        <h2>这里会展示结构化结果</h2>
+                    </div>
+                </div>
+
+                <div class="jd-empty-state" data-role="jd-empty-state">
+                    <h3>还没有分析结果</h3>
+                    <p>提交岗位 JD 后，系统会输出核心技能、面试重点、学习路线和技能优先级。</p>
+                </div>
+
+                <div class="jd-result-content" data-role="jd-result-content" hidden>
+                    <div class="result-toolbar" data-role="jd-export-toolbar" hidden>
+                        <button class="button button-secondary" type="button" data-role="copy-result-button">复制结果</button>
+                        <button class="button button-secondary" type="button" data-role="share-result-button">分享结果</button>
+                        <a class="button button-secondary" data-role="jd-export-link" href="#" download>导出 TXT</a>
+                        <a class="button button-secondary" data-role="export-pdf-link" href="#" download>导出 PDF</a>
+                    </div>
+
+                    <section class="jd-result-section">
+                        <h3>岗位判断</h3>
+                        <p data-role="jd-summary"></p>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>结果说明</h3>
+                        <p data-role="jd-source-note"></p>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>核心技能</h3>
+                        <div class="jd-tag-list" data-role="jd-core-skills"></div>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>面试重点</h3>
+                        <div class="jd-stack-list" data-role="jd-interview-focus"></div>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>学习路线</h3>
+                        <div class="jd-stack-list" data-role="jd-learning-path"></div>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>技能优先级</h3>
+                        <div class="jd-priority-list" data-role="jd-skill-priority"></div>
+                    </section>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report_view.title }} - 历史报告 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="workspace-shell">
+    <aside class="workspace-sidebar">
+        <div class="workspace-brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <strong>AI求职助手</strong>
+                <span>历史报告详情</span>
+            </div>
+        </div>
+
+        <nav class="workspace-menu">
+            <a class="workspace-menu-item" href="{{ url_for('dashboard.index') }}">
+                <span class="workspace-menu-icon">01</span>
+                <span>返回工作台</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('report_pages.index') }}">
+                <span class="workspace-menu-icon">02</span>
+                <span>历史报告列表</span>
+            </a>
+            <a class="workspace-menu-item is-active" href="{{ url_for('report_pages.detail', report_id=report_view.id) }}">
+                <span class="workspace-menu-icon">03</span>
+                <span>当前报告详情</span>
+            </a>
+        </nav>
+
+        <div class="workspace-sidebar-card">
+            <span class="eyebrow">报告用途</span>
+            <h3>支持回看、导出、继续迭代</h3>
+            <p>这份报告已经按正式页面整理完成，你可以快速回顾关键结论，也可以继续沿着当前结果进入下一轮求职准备。</p>
+            <button class="button button-secondary workspace-logout" type="button" data-action="logout-button">退出登录</button>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+        <header class="workspace-topbar">
+            <div>
+                <span class="eyebrow">{{ report_view.feature_name }}</span>
+                <h1>{{ report_view.title }}</h1>
+                <p>{{ report_view.summary }}</p>
+            </div>
+            <div class="workspace-topbar-actions">
+                <a class="button button-secondary" href="{{ url_for('report_pages.index') }}">返回报告列表</a>
+                <a class="button button-primary" href="{{ report_view.continue_url }}">继续使用</a>
+            </div>
+        </header>
+
+        <section class="workspace-section">
+            <article class="workspace-hero-card workspace-hero-primary report-detail-hero">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">报告概览</span>
+                        <h2>这份结果已经整理成正式复盘页</h2>
+                    </div>
+                </div>
+
+                <div class="report-detail-meta-grid">
+                    <div class="report-detail-meta-card">
+                        <span>报告类型</span>
+                        <strong>{{ report_view.feature_name }}</strong>
+                    </div>
+                    <div class="report-detail-meta-card">
+                        <span>生成日期</span>
+                        <strong>{{ report_view.created_at_label }}</strong>
+                    </div>
+                    <div class="report-detail-meta-card">
+                        <span>报告编号</span>
+                        <strong>#{{ report_view.id }}</strong>
+                    </div>
+                </div>
+
+                <div class="report-detail-input-card">
+                    <span class="workspace-card-label">输入摘要</span>
+                    <p>{{ report_view.input_summary }}</p>
+                </div>
+            </article>
+        </section>
+
+        {% if report_view.metrics %}
+        <section class="workspace-section">
+            <article class="workspace-panel-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">关键指标</span>
+                        <h3>快速抓住这份报告的重点</h3>
+                    </div>
+                </div>
+
+                <div class="report-detail-metric-grid">
+                    {% for metric in report_view.metrics %}
+                    <div class="report-detail-metric-card">
+                        <span>{{ metric.label }}</span>
+                        <strong>{{ metric.value }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+        {% endif %}
+
+        <section class="workspace-section">
+            <article class="workspace-panel-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">结构化内容</span>
+                        <h3>报告详情</h3>
+                    </div>
+                </div>
+
+                <div class="report-detail-sections">
+                    {% for section in report_view.sections %}
+                    <section class="report-detail-section">
+                        <div class="report-detail-section-head">
+                            <h3>{{ section["title"] }}</h3>
+                        </div>
+
+                        {% if section["layout"] == "tags" %}
+                        <div class="jd-tag-list">
+                            {% for item in section["items"] %}
+                            <span class="jd-tag">{{ item }}</span>
+                            {% endfor %}
+                        </div>
+                        {% elif section["layout"] == "bullets" %}
+                        <div class="report-detail-bullet-list">
+                            {% for item in section["items"] %}
+                            <div class="jd-stack-item">
+                                <strong>重点建议</strong>
+                                <span>{{ item }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% elif section["layout"] == "stack" %}
+                        <div class="jd-stack-list">
+                            {% for item in section["items"] %}
+                            <div class="jd-stack-item">
+                                <div class="report-detail-stack-head">
+                                    <strong>{{ item["title"] }}</strong>
+                                    {% if item.get("badge") %}
+                                    <span class="report-detail-badge">{{ item["badge"] }}</span>
+                                    {% endif %}
+                                </div>
+                                <span>{{ item["content"] }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="report-detail-paragraph">
+                            <p>{{ section["content"] }}</p>
+                        </div>
+                        {% endif %}
+                    </section>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+
+        <section class="workspace-section">
+            <article class="workspace-panel-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">后续动作</span>
+                        <h3>继续迭代你的求职材料</h3>
+                    </div>
+                </div>
+
+                <div class="report-detail-action-bar">
+                    <button class="button button-secondary" type="button" data-role="copy-result-button">复制结果</button>
+                    <button class="button button-secondary" type="button" data-role="share-result-button">分享结果</button>
+                    <a class="button button-primary" href="{{ report_view.continue_url }}">继续使用当前功能</a>
+                    <a class="button button-secondary" href="{{ report_view.export_pdf_url }}">导出 PDF</a>
+                    <a class="button button-secondary" href="{{ report_view.export_text_url }}">导出文本</a>
+                    <button
+                        class="button button-secondary report-detail-delete-button"
+                        type="button"
+                        data-action="delete-report"
+                        data-report-id="{{ report_view.id }}"
+                        data-redirect-url="{{ url_for('report_pages.index') }}"
+                    >
+                        删除报告
+                    </button>
+                </div>
+                <div class="form-message report-card-message" data-role="report-card-message"></div>
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}

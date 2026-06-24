@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}工作台 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="workspace-shell">
+    <aside class="workspace-sidebar">
+        <div class="workspace-brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <strong>AI求职助手</strong>
+                <span>求职准备工作台</span>
+            </div>
+        </div>
+
+        <nav class="workspace-menu">
+            <a class="workspace-menu-item is-active" href="{{ url_for('dashboard.index') }}">
+                <span class="workspace-menu-icon">01</span>
+                <span>总览工作台</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('jd_pages.index') }}">
+                <span class="workspace-menu-icon">02</span>
+                <span>岗位 JD 分析</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('intro_pages.index') }}">
+                <span class="workspace-menu-icon">03</span>
+                <span>自我介绍生成</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('interview_pages.index') }}">
+                <span class="workspace-menu-icon">04</span>
+                <span>面试题生成</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('resume_pages.index') }}">
+                <span class="workspace-menu-icon">05</span>
+                <span>简历优化</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('mock_interview_pages.index') }}">
+                <span class="workspace-menu-icon">06</span>
+                <span>模拟面试</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('report_pages.index') }}">
+                <span class="workspace-menu-icon">07</span>
+                <span>历史报告</span>
+            </a>
+        </nav>
+
+        <div class="workspace-sidebar-card">
+            <span class="eyebrow">当前用户</span>
+            <h3>{{ user.nickname }}</h3>
+            <p>{{ user.email }}</p>
+            <button class="button button-secondary workspace-logout" type="button" data-action="logout-button">退出登录</button>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+        <header class="workspace-topbar">
+            <div>
+                <span class="eyebrow">第九步：历史记录与额度控制</span>
+                <h1>欢迎回来，{{ user.nickname }}</h1>
+                <p>现在工作台不只承载功能入口，也开始承担商业化 SaaS 必需的信息展示：今日额度、使用记录和功能调用概览。</p>
+            </div>
+            <div class="workspace-topbar-actions">
+                <a class="button button-secondary" href="/">返回首页</a>
+                <a class="button button-primary" href="{{ url_for('jd_pages.index') }}">开始一次分析</a>
+            </div>
+        </header>
+
+        <section class="workspace-hero">
+            <div class="workspace-hero-card workspace-hero-primary">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">本周重点</span>
+                        <h2>把目标岗位拆清楚，再有针对性准备</h2>
+                    </div>
+                    <span class="status-badge">工作台基础版已上线</span>
+                </div>
+                <p>
+                    求职准备最怕“什么都做了一点，但没有一项真正贴近目标岗位”。
+                    所以系统会围绕一个目标岗位，把 JD 分析、自我介绍、题库准备、简历优化和模拟面试串成闭环。
+                </p>
+                <div class="workspace-inline-metrics">
+                    <div>
+                        <strong>{{ usage_summary.used_today }}</strong>
+                        <span>今日已使用</span>
+                    </div>
+                    <div>
+                        <strong>{{ usage_summary.remaining_today }}</strong>
+                        <span>今日剩余额度</span>
+                    </div>
+                    <div>
+                        <strong>{{ usage_summary.today_limit }}</strong>
+                        <span>免费版日额度</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workspace-hero-card workspace-hero-side">
+                <span class="workspace-card-label">当前账号状态</span>
+                <ul class="workspace-stat-list">
+                    <li>
+                        <span>昵称</span>
+                        <strong>{{ user.nickname }}</strong>
+                    </li>
+                    <li>
+                        <span>账号邮箱</span>
+                        <strong>{{ user.email }}</strong>
+                    </li>
+                    <li>
+                        <span>用户 ID</span>
+                        <strong>#{{ user.id }}</strong>
+                    </li>
+                    <li>
+                        <span>套餐状态</span>
+                        <strong>Free 免费版</strong>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="workspace-section">
+            <div class="section-header">
+                <div>
+                    <h2>功能入口</h2>
+                    <p>先把入口和结果承载结构搭好，后续每个模块会逐个从这里接入。</p>
+                </div>
+            </div>
+
+            <div class="workspace-feature-grid">
+                <article class="workspace-feature-card">
+                    <span class="workspace-feature-tag">优先开发</span>
+                    <h3>岗位 JD 分析</h3>
+                    <p>提取核心技能、面试重点、学习路线和技能优先级，帮助用户先搞清楚目标岗位。</p>
+                    <a class="workspace-link" href="{{ url_for('jd_pages.index') }}">立即进入分析页</a>
+                </article>
+
+                <article class="workspace-feature-card">
+                    <span class="workspace-feature-tag">已规划</span>
+                    <h3>自我介绍生成</h3>
+                    <p>围绕目标岗位生成 30 秒、1 分钟、3 分钟版本，解决“知道经历却不会表达”的问题。</p>
+                    <a class="workspace-link" href="{{ url_for('intro_pages.index') }}">立即进入生成页</a>
+                </article>
+
+                <article class="workspace-feature-card">
+                    <span class="workspace-feature-tag">已规划</span>
+                    <h3>面试题生成</h3>
+                    <p>根据岗位名称和 JD 生成高频题、标准答案与追问方向，提升准备效率。</p>
+                    <a class="workspace-link" href="{{ url_for('interview_pages.index') }}">立即进入题目页</a>
+                </article>
+
+                <article class="workspace-feature-card">
+                    <span class="workspace-feature-tag">复杂模块</span>
+                    <h3>简历优化</h3>
+                    <p>上传 PDF 简历，输出评分、问题分析、优化建议和重写后的项目描述。</p>
+                    <a class="workspace-link" href="{{ url_for('resume_pages.index') }}">立即进入优化页</a>
+                </article>
+
+                <article class="workspace-feature-card">
+                    <span class="workspace-feature-tag">闭环能力</span>
+                    <h3>模拟面试</h3>
+                    <p>用多轮对话模拟真实面试官追问，并输出专业能力和表达能力评分。</p>
+                    <a class="workspace-link" href="{{ url_for('mock_interview_pages.index') }}">立即进入模拟页</a>
+                </article>
+
+                <article class="workspace-feature-card workspace-feature-card--muted">
+                    <span class="workspace-feature-tag">运营基础</span>
+                    <h3>历史记录与额度</h3>
+                    <p>现在已经支持免费额度校验、最近使用记录和基础调用统计，后续可以继续接套餐和支付。</p>
+                    <a class="workspace-link" href="#usage-history">查看最近记录</a>
+                </article>
+
+                <article class="workspace-feature-card workspace-feature-card--muted">
+                    <span class="workspace-feature-tag">复盘能力</span>
+                    <h3>历史报告中心</h3>
+                    <p>每次真实生成过的结果都会自动沉淀为可回看报告，便于后续长期复盘和导出。</p>
+                    <a class="workspace-link" href="{{ url_for('report_pages.index') }}">进入报告中心</a>
+                </article>
+            </div>
+        </section>
+
+        <section class="workspace-section">
+            <div class="workspace-bottom-grid">
+                <article class="workspace-panel-card">
+                    <div class="workspace-card-header">
+                        <div>
+                            <span class="workspace-card-label">今日调用概览</span>
+                            <h3>今天你的功能使用分布</h3>
+                        </div>
+                    </div>
+                    <div class="usage-mini-grid">
+                        <div class="usage-mini-card">
+                            <strong>{{ usage_summary.today_feature_counts.get('jd_analysis', 0) }}</strong>
+                            <span>JD 分析</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ usage_summary.today_feature_counts.get('intro_generation', 0) }}</strong>
+                            <span>自我介绍</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ usage_summary.today_feature_counts.get('interview_questions', 0) }}</strong>
+                            <span>面试题生成</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ usage_summary.today_feature_counts.get('resume_optimization', 0) }}</strong>
+                            <span>简历优化</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ usage_summary.today_feature_counts.get('mock_interview', 0) }}</strong>
+                            <span>模拟面试</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="workspace-panel-card">
+                    <div class="workspace-card-header">
+                        <div>
+                            <span class="workspace-card-label">额度说明</span>
+                            <h3>当前免费版规则</h3>
+                        </div>
+                    </div>
+                    <ul class="workspace-checklist">
+                        {% if not usage_summary.quota_enabled %}
+                        <li>当前处于本地开发模式，免费额度限制已关闭，方便你继续联调和测试</li>
+                        {% else %}
+                        <li>当前账号每天可成功调用 {{ usage_summary.today_limit }} 次 AI 功能</li>
+                        <li>被额度拦截的请求不会消耗成功次数，但会进入历史记录</li>
+                        <li>后续可扩展为 Pro 套餐、按次包和后台运营统计</li>
+                        <li>当前阶段已经满足最小商业化验证的底层要求</li>
+                        {% endif %}
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section class="workspace-section" id="usage-history">
+            <article class="workspace-panel-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">最近记录</span>
+                        <h3>最近的功能使用历史</h3>
+                    </div>
+                </div>
+
+                {% if usage_summary.recent_records %}
+                <div class="usage-history-list">
+                    {% for record in usage_summary.recent_records %}
+                    <div class="usage-history-item">
+                        <div class="usage-history-head">
+                            <strong>{{ record.feature_name }}</strong>
+                            <span class="usage-status-badge usage-status-badge--{{ record.status }}">{{ record.status_label }}</span>
+                        </div>
+                        <p>{{ record.request_summary or "无输入摘要" }}</p>
+                        <small>{{ record.result_summary or "无结果摘要" }}｜{{ record.created_at }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="jd-empty-state usage-empty-state">
+                    <div>
+                        <h3>还没有使用记录</h3>
+                        <p>从任意一个 AI 功能开始使用后，这里会自动展示最近的调用历史。</p>
+                    </div>
+                </div>
+                {% endif %}
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}

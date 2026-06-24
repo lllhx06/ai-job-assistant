@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+    <section class="auth-card">
+        <span class="eyebrow">第二步：账号系统</span>
+        <h1>创建你的求职助手账号</h1>
+        <p>注册后，后续的历史记录、使用次数、简历报告和模拟面试结果都会归属于你的个人账号。</p>
+
+        <form data-auth-form data-endpoint="/api/v1/auth/register" data-redirect="/dashboard/">
+            <div class="form-group">
+                <label for="nickname">昵称</label>
+                <input class="form-input" id="nickname" name="nickname" type="text" placeholder="例如：小李同学" required>
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input class="form-input" id="email" name="email" type="email" placeholder="请输入常用邮箱" required>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input class="form-input" id="password" name="password" type="password" placeholder="至少 6 位密码" required>
+            </div>
+            <div class="form-actions">
+                <button class="button button-primary" type="submit">创建账号</button>
+                <a class="page-link" href="{{ url_for('auth_pages.login_page') }}">已有账号？去登录</a>
+            </div>
+            <div class="form-message" data-role="form-message"></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

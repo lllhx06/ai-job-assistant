@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}模拟面试 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="workspace-shell">
+    <aside class="workspace-sidebar">
+        <div class="workspace-brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <strong>AI求职助手</strong>
+                <span>求职准备工作台</span>
+            </div>
+        </div>
+
+        <nav class="workspace-menu">
+            <a class="workspace-menu-item" href="{{ url_for('dashboard.index') }}">
+                <span class="workspace-menu-icon">01</span>
+                <span>总览工作台</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('jd_pages.index') }}">
+                <span class="workspace-menu-icon">02</span>
+                <span>岗位 JD 分析</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('intro_pages.index') }}">
+                <span class="workspace-menu-icon">03</span>
+                <span>自我介绍生成</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('interview_pages.index') }}">
+                <span class="workspace-menu-icon">04</span>
+                <span>面试题生成</span>
+            </a>
+            <a class="workspace-menu-item" href="{{ url_for('resume_pages.index') }}">
+                <span class="workspace-menu-icon">05</span>
+                <span>简历优化</span>
+            </a>
+            <a class="workspace-menu-item is-active" href="{{ url_for('mock_interview_pages.index') }}">
+                <span class="workspace-menu-icon">06</span>
+                <span>模拟面试</span>
+            </a>
+        </nav>
+
+        <div class="workspace-sidebar-card">
+            <span class="eyebrow">练习建议</span>
+            <h3>像真实面试一样回答</h3>
+            <p>不要只写一句结论。尽量用“背景、职责、动作、结果、复盘”的结构来作答，这样评分和建议会更有价值。</p>
+            <button class="button button-secondary workspace-logout" type="button" data-action="logout-button">退出登录</button>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+        <header class="workspace-topbar">
+            <div>
+                <span class="eyebrow">第八步：闭环训练能力</span>
+                <h1>模拟面试</h1>
+                <p>从“知道会问什么”走到“真的答一遍”。系统会扮演面试官逐轮追问，并在结束后给出专业能力、表达能力和综合建议。</p>
+            </div>
+            <div class="workspace-topbar-actions">
+                <a class="button button-secondary" href="{{ url_for('dashboard.index') }}">返回工作台</a>
+            </div>
+        </header>
+
+        <section class="jd-layout">
+            <article class="jd-editor-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">开始面试</span>
+                        <h2>先输入你的目标岗位</h2>
+                    </div>
+                </div>
+                <p class="jd-helper-text">第一版先做文本模拟面试。岗位名称必填，JD 选填；补充得越完整，问题通常越贴近真实场景。</p>
+
+                <form data-mock-start-form>
+                    <div class="form-group">
+                        <label for="mock-role-name">岗位名称</label>
+                        <input class="form-input" id="mock-role-name" name="role_name" type="text" placeholder="例如：Python 后端开发实习生" value="{{ prefill_role_name or '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mock-jd-text">岗位 JD（可选）</label>
+                        <textarea
+                            class="form-textarea intro-textarea"
+                            id="mock-jd-text"
+                            name="jd_text"
+                            placeholder="可补充岗位职责、技术栈、项目要求、加分项等信息。"
+                        >{{ prefill_jd_text or "" }}</textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="button button-primary" type="submit">开始模拟面试</button>
+                        <button class="button button-secondary" type="button" data-action="fill-mock-demo">填入演示信息</button>
+                    </div>
+
+                    <div class="form-message" data-role="mock-start-form-message"></div>
+                </form>
+
+                <section class="mock-answer-panel" data-role="mock-answer-panel" hidden>
+                    <div class="workspace-card-header">
+                        <div>
+                            <span class="workspace-card-label">当前作答</span>
+                            <h3>回答当前问题</h3>
+                        </div>
+                    </div>
+
+                    <form data-mock-reply-form>
+                        <div class="form-group">
+                            <label for="mock-answer-text">你的回答</label>
+                            <textarea
+                                class="form-textarea intro-textarea"
+                                id="mock-answer-text"
+                                name="answer_text"
+                                placeholder="尽量用完整表达来回答，比如：项目背景、你负责了什么、如何处理问题、最后结果如何。"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="button button-primary" type="submit">提交本轮回答</button>
+                        </div>
+
+                        <div class="form-message" data-role="mock-reply-form-message"></div>
+                    </form>
+                </section>
+            </article>
+
+            <article class="jd-result-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">面试过程</span>
+                        <h2>这里会展示逐轮对话和最终报告</h2>
+                    </div>
+                </div>
+
+                <div class="jd-empty-state" data-role="mock-empty-state">
+                    <h3>还没有开始面试</h3>
+                    <p>点击“开始模拟面试”后，右侧会出现面试官问题、对话过程和最终评分报告。</p>
+                </div>
+
+                <div class="jd-result-content" data-role="mock-session-content" hidden>
+                    <section class="jd-result-section">
+                        <h3>面试状态</h3>
+                        <p data-role="mock-session-status"></p>
+                        <p data-role="mock-session-tip"></p>
+                    </section>
+
+                    <section class="jd-result-section">
+                        <h3>对话记录</h3>
+                        <div class="mock-chat-list" data-role="mock-chat-list"></div>
+                    </section>
+
+                    <section class="jd-result-section" data-role="mock-report-section" hidden>
+                        <h3>最终报告</h3>
+                        <div class="result-toolbar result-toolbar--compact" data-role="mock-export-toolbar" hidden>
+                            <button class="button button-secondary" type="button" data-role="copy-result-button">复制结果</button>
+                            <button class="button button-secondary" type="button" data-role="share-result-button">分享结果</button>
+                            <a class="button button-secondary" data-role="mock-export-link" href="#" download>导出 TXT</a>
+                            <a class="button button-secondary" data-role="export-pdf-link" href="#" download>导出 PDF</a>
+                        </div>
+                        <div class="mock-score-grid">
+                            <div class="mock-score-card">
+                                <span>专业能力评分</span>
+                                <strong data-role="mock-professional-score"></strong>
+                            </div>
+                            <div class="mock-score-card">
+                                <span>表达能力评分</span>
+                                <strong data-role="mock-communication-score"></strong>
+                            </div>
+                            <div class="mock-score-card">
+                                <span>综合评分</span>
+                                <strong data-role="mock-overall-score"></strong>
+                            </div>
+                        </div>
+
+                        <div class="jd-result-section mock-inline-section">
+                            <h3>面试表现总结</h3>
+                            <p data-role="mock-summary"></p>
+                        </div>
+
+                        <div class="jd-result-section mock-inline-section">
+                            <h3>结果说明</h3>
+                            <p data-role="mock-source-note"></p>
+                        </div>
+
+                        <div class="jd-result-section mock-inline-section">
+                            <h3>你的优势</h3>
+                            <div class="jd-stack-list" data-role="mock-strengths"></div>
+                        </div>
+
+                        <div class="jd-result-section mock-inline-section">
+                            <h3>待提升点</h3>
+                            <div class="jd-stack-list" data-role="mock-weaknesses"></div>
+                        </div>
+
+                        <div class="jd-result-section mock-inline-section">
+                            <h3>下一步建议</h3>
+                            <div class="jd-stack-list" data-role="mock-suggestions"></div>
+                        </div>
+                    </section>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}

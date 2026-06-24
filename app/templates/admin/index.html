@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}后台管理 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="workspace-shell">
+    <aside class="workspace-sidebar">
+        <div class="workspace-brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <strong>AI求职助手</strong>
+                <span>后台管理 Lite</span>
+            </div>
+        </div>
+
+        <nav class="workspace-menu">
+            <a class="workspace-menu-item" href="{{ url_for('dashboard.index') }}">
+                <span class="workspace-menu-icon">01</span>
+                <span>返回工作台</span>
+            </a>
+            <a class="workspace-menu-item is-active" href="{{ url_for('admin_pages.index') }}">
+                <span class="workspace-menu-icon">02</span>
+                <span>后台总览</span>
+            </a>
+        </nav>
+
+        <div class="workspace-sidebar-card">
+            <span class="eyebrow">当前模式</span>
+            <h3>运营管理视角</h3>
+            <p>这一页专门给项目运营者查看用户、调用量和最近任务情况，便于后续接付费、风控和客服支持。</p>
+            <button class="button button-secondary workspace-logout" type="button" data-action="logout-button">退出登录</button>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+        <header class="workspace-topbar">
+            <div>
+                <span class="eyebrow">第十步：后台管理 Lite</span>
+                <h1>后台管理看板</h1>
+                <p>先把运营最关心的数据看起来：当前有多少用户、功能被调用了多少次、哪些任务最近在跑。</p>
+            </div>
+            <div class="workspace-topbar-actions">
+                <a class="button button-secondary" href="{{ url_for('dashboard.index') }}">返回工作台</a>
+            </div>
+        </header>
+
+        <section class="workspace-section">
+            <div class="usage-mini-grid admin-metric-grid">
+                <div class="usage-mini-card">
+                    <strong>{{ admin_payload.summary.total_users }}</strong>
+                    <span>总用户数</span>
+                </div>
+                <div class="usage-mini-card">
+                    <strong>{{ admin_payload.summary.total_usage_records }}</strong>
+                    <span>总调用记录</span>
+                </div>
+                <div class="usage-mini-card">
+                    <strong>{{ admin_payload.summary.total_success_calls }}</strong>
+                    <span>成功调用</span>
+                </div>
+                <div class="usage-mini-card">
+                    <strong>{{ admin_payload.summary.total_blocked_calls }}</strong>
+                    <span>额度拦截</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="workspace-section">
+            <div class="workspace-bottom-grid">
+                <article class="workspace-panel-card">
+                    <div class="workspace-card-header">
+                        <div>
+                            <span class="workspace-card-label">功能调用统计</span>
+                            <h3>全站功能使用分布</h3>
+                        </div>
+                    </div>
+                    <div class="usage-mini-grid admin-feature-grid">
+                        <div class="usage-mini-card">
+                            <strong>{{ admin_payload.feature_totals.get('jd_analysis', 0) }}</strong>
+                            <span>JD 分析</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ admin_payload.feature_totals.get('intro_generation', 0) }}</strong>
+                            <span>自我介绍</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ admin_payload.feature_totals.get('interview_questions', 0) }}</strong>
+                            <span>面试题生成</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ admin_payload.feature_totals.get('resume_optimization', 0) }}</strong>
+                            <span>简历优化</span>
+                        </div>
+                        <div class="usage-mini-card">
+                            <strong>{{ admin_payload.feature_totals.get('mock_interview', 0) }}</strong>
+                            <span>模拟面试</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="workspace-panel-card">
+                    <div class="workspace-card-header">
+                        <div>
+                            <span class="workspace-card-label">最近注册用户</span>
+                            <h3>用户列表</h3>
+                        </div>
+                    </div>
+                    <div class="admin-user-list">
+                        {% for user in admin_payload.users %}
+                        <div class="usage-history-item">
+                            <div class="usage-history-head">
+                                <strong>{{ user.nickname }}</strong>
+                                <span class="usage-status-badge usage-status-badge--success">用户</span>
+                            </div>
+                            <p>{{ user.email }}</p>
+                            <small>用户 ID：#{{ user.id }}｜注册时间：{{ user.created_at }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="workspace-section">
+            <article class="workspace-panel-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">最近任务日志</span>
+                        <h3>最近的功能调用记录</h3>
+                    </div>
+                </div>
+                <div class="usage-history-list">
+                    {% for record in admin_payload.recent_records %}
+                    <div class="usage-history-item">
+                        <div class="usage-history-head">
+                            <strong>{{ record.feature_name }}</strong>
+                            <span class="usage-status-badge usage-status-badge--{{ record.status }}">{{ record.status_label }}</span>
+                        </div>
+                        <p>{{ record.request_summary or "无输入摘要" }}</p>
+                        <small>{{ record.result_summary or "无结果摘要" }}｜{{ record.created_at }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}

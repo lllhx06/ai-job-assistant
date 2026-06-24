@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - 智能求职准备工作台{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <div>{{ app_name }}</div>
+                <small>面向真实求职场景的准备工作台</small>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="#features">核心功能</a>
+            <a href="#roadmap">开发进度</a>
+            <a href="#testing">当前测试</a>
+        </div>
+        <div class="nav-actions">
+            <a class="button button-secondary" href="{{ url_for('auth_pages.register_page') }}">立即注册</a>
+            {% if current_user %}
+            <a class="button button-primary" href="{{ url_for('dashboard.index') }}">进入工作台</a>
+            {% else %}
+            <a class="button button-primary" href="{{ url_for('auth_pages.login_page') }}">用户登录</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-panel">
+            <span class="eyebrow">V1 正在推进：账号系统 + SaaS 工作台</span>
+            <h1>把求职准备，从零散问题变成可执行闭环。</h1>
+            <p>
+                AI求职助手聚焦大学生、应届生、实习生的真实求职需求，
+                从岗位 JD 分析、自我介绍生成，到简历优化与模拟面试，逐步提升用户面试通过率。
+            </p>
+            <div class="hero-actions">
+                <button class="button button-primary" type="button" data-action="check-health">检查服务状态</button>
+                <a class="button button-secondary" href="{{ url_for('auth_pages.register_page') }}">开始创建账号</a>
+            </div>
+            <p class="metric-note" data-role="health-result">点击按钮后，这里会显示健康检查结果。</p>
+        </div>
+
+        <div class="hero-metrics">
+            <div class="metric-card">
+                <div class="metric-label">当前阶段目标</div>
+                <div class="metric-value">统一工作台搭建</div>
+                <div class="metric-note">当前已经完成项目骨架与账号系统，正在把真正可承载后续 AI 功能的 SaaS 工作台搭建起来。</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">上线导向</div>
+                <div class="metric-value">商业项目规范</div>
+                <div class="metric-note">保留配置分层、服务层、数据层、异步任务和 AI 接口适配能力，为真实部署做准备。</div>
+            </div>
+            <div class="metric-card">
+                <div class="status-badge">服务接口已预留 /api/v1 规范</div>
+                <div class="metric-note">后续新接口会沿用统一响应结构，减少前后端联调成本。</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <div class="section-header">
+            <div>
+                <h2>核心模块路线</h2>
+                <p>V1 围绕真实求职链路，优先实现最能提升通过率的能力。</p>
+            </div>
+        </div>
+        <div class="card-grid">
+            <article>
+                <h3>岗位 JD 分析</h3>
+                <p>帮助用户快速看出企业真正看重的核心技能、面试重点和学习优先级。</p>
+            </article>
+            <article>
+                <h3>自我介绍生成</h3>
+                <p>根据学历、专业和项目经历，生成 30 秒、1 分钟、3 分钟版本，解决“不会开口”的问题。</p>
+            </article>
+            <article>
+                <h3>面试题与模拟面试</h3>
+                <p>先生成岗位高频题与参考答案，再通过多轮追问模拟真实面试场景。</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section" id="roadmap">
+        <div class="roadmap-card">
+            <div class="section-header">
+                <div>
+                    <h2>当前开发路线</h2>
+                    <p>按照“先骨架、再账号、再核心能力、最后上线准备”的顺序推进，避免返工。</p>
+                </div>
+            </div>
+            <div class="roadmap-list">
+                <div class="roadmap-step">
+                    <strong>第 1 步</strong>
+                    <span>完成企业级 Flask 项目骨架与基础页面。</span>
+                </div>
+                <div class="roadmap-step">
+                    <strong>第 2 步</strong>
+                    <span>实现注册、登录、用户模型与基础鉴权。</span>
+                </div>
+                <div class="roadmap-step">
+                    <strong>第 3 步</strong>
+                    <span>搭建统一 SaaS 工作台与导航布局，作为后续功能主容器。</span>
+                </div>
+                <div class="roadmap-step">
+                    <strong>第 4 步</strong>
+                    <span>上线第一个 AI 核心功能：岗位 JD 分析。</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="testing">
+        <div class="section-header">
+            <div>
+                <h2>第一步怎么测试</h2>
+                <p>这一阶段的目标不是做业务，而是确认系统底座已经能够稳定启动并对外提供接口。</p>
+            </div>
+        </div>
+        <div class="card-grid">
+            <article>
+                <h3>首页访问测试</h3>
+                <ul>
+                    <li>执行 <code>python run.py</code></li>
+                    <li>访问首页，确认页面样式和按钮渲染正常</li>
+                </ul>
+            </article>
+            <article>
+                <h3>接口测试</h3>
+                <ul>
+                    <li>打开 <code>/api/v1/system/health</code></li>
+                    <li>确认返回 code、message、data 统一结构</li>
+                </ul>
+            </article>
+            <article>
+                <h3>自动化测试</h3>
+                <ul>
+                    <li>执行 <code>pytest</code></li>
+                    <li>确认健康检查和首页测试通过</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <footer class="footer">
+        当前版本已经完成项目骨架与账号系统，正在建设统一工作台，下一步将正式接入岗位 JD 分析。
+    </footer>
+</div>
+{% endblock %}

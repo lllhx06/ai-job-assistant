@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}历史报告 - AI求职助手{% endblock %}
+
+{% block content %}
+<div class="workspace-shell">
+    <aside class="workspace-sidebar">
+        <div class="workspace-brand">
+            <div class="brand-mark">AI</div>
+            <div>
+                <strong>AI求职助手</strong>
+                <span>历史报告中心</span>
+            </div>
+        </div>
+
+        <nav class="workspace-menu">
+            <a class="workspace-menu-item" href="{{ url_for('dashboard.index') }}">
+                <span class="workspace-menu-icon">01</span>
+                <span>返回工作台</span>
+            </a>
+            <a class="workspace-menu-item is-active" href="{{ url_for('report_pages.index') }}">
+                <span class="workspace-menu-icon">02</span>
+                <span>历史报告</span>
+            </a>
+        </nav>
+
+        <div class="workspace-sidebar-card">
+            <span class="eyebrow">使用说明</span>
+            <h3>报告会自动沉淀</h3>
+            <p>从现在开始，JD 分析、自我介绍、面试题、简历优化和模拟面试都会自动保存成可回看报告，便于你长期复盘。</p>
+            <button class="button button-secondary workspace-logout" type="button" data-action="logout-button">退出登录</button>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+        <div
+            data-role="report-page-state"
+            data-total="{{ pagination.total }}"
+            data-current-page="{{ pagination.page }}"
+            data-total-pages="{{ pagination.total_pages }}"
+            data-has-filters="{{ 'true' if selected_keyword or selected_feature_key or selected_start_date or selected_end_date else 'false' }}"
+        ></div>
+        <header class="workspace-topbar">
+            <div>
+                <span class="eyebrow">第十一步：报告沉淀与导出</span>
+                <h1>历史报告中心</h1>
+                <p>这里会沉淀你每次真实生成过的结果。后续你可以在这里回看、导出、做长期求职复盘。</p>
+            </div>
+            <div class="workspace-topbar-actions">
+                <a class="button button-secondary" href="{{ url_for('dashboard.index') }}">返回工作台</a>
+            </div>
+        </header>
+
+        <section class="workspace-section">
+            <article class="workspace-panel-card">
+                <div class="workspace-card-header">
+                    <div>
+                        <span class="workspace-card-label">报告列表</span>
+                        <h3>最近生成的报告</h3>
+                    </div>
+                </div>
+
+                <form class="report-filter-bar" method="get" action="{{ url_for('report_pages.index') }}">
+                    <div class="form-group report-search-group">
+                        <label for="report-keyword-filter">搜索报告</label>
+                        <input
+                            class="form-input"
+                            id="report-keyword-filter"
+                            name="keyword"
+                            type="text"
+                            value="{{ selected_keyword }}"
+                            placeholder="支持搜索标题、摘要、功能名称"
+                        >
+                    </div>
+                    <div class="form-group report-sort-group">
+                        <label for="report-sort-filter">排序方式</label>
+                        <select class="form-input" id="report-sort-filter" name="sort_by">
+                            {% for sort_key, sort_label in sort_options.items() %}
+                            <option value="{{ sort_key }}" {% if selected_sort_by == sort_key %}selected{% endif %}>{{ sort_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group report-filter-group">
+                        <label for="feature-key-filter">按功能筛选</label>
+                        <select class="form-input" id="feature-key-filter" name="feature_key">
+                            <option value="">全部报告</option>
+                            {% for feature_key, feature_name in feature_options.items() %}
+                            <option value="{{ feature_key }}" {% if selected_feature_key == feature_key %}selected{% endif %}>{{ feature_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group report-date-group">
+                        <label for="report-start-date">开始日期</label>
+                        <input class="form-input" id="report-start-date" name="start_date" type="date" value="{{ selected_start_date }}">
+                    </div>
+                    <div class="form-group report-date-group">
+                        <label for="report-end-date">结束日期</label>
+                        <input class="form-input" id="report-end-date" name="end_date" type="date" value="{{ selected_end_date }}">
+                    </div>
+                    <div class="form-actions report-filter-actions">
+                        <button class="button button-primary" type="submit">应用筛选</button>
+                        <a class="button button-secondary" href="{{ url_for('report_pages.index') }}">重置</a>
+                    </div>
+                </form>
+
+                <div class="report-list-summary" data-role="report-list-summary">
+                    <span>当前共找到 <strong data-role="report-total-count">{{ pagination.total }}</strong> 份报告</span>
+                    <span>第 <strong data-role="report-current-page">{{ pagination.page }}</strong> / <strong data-role="report-total-pages">{{ pagination.total_pages }}</strong> 页</span>
+                </div>
+
+                {% if reports %}
+                <div class="usage-history-list" data-role="report-list">
+                    {% for report in reports %}
+                    <div class="usage-history-item report-card" data-report-card data-report-id="{{ report.id }}">
+                        <div class="usage-history-head">
+                            <strong>{{ report.title }}</strong>
+                            <span class="usage-status-badge usage-status-badge--success">{{ report.feature_name }}</span>
+                        </div>
+                        <p>{{ report.input_summary }}</p>
+                        <small>{{ report.created_at }}</small>
+                        <div class="report-card-actions">
+                            <a class="workspace-link" href="{{ url_for('report_pages.detail', report_id=report.id) }}">查看详情页</a>
+                            <a class="workspace-link" href="/api/v1/reports/{{ report.id }}/export/pdf">导出 PDF</a>
+                            <a class="workspace-link" href="/api/v1/reports/{{ report.id }}/export">导出文本</a>
+                            <a class="workspace-link" href="/api/v1/reports/{{ report.id }}" data-role="report-continue-link">继续使用</a>
+                            <button class="workspace-link report-delete-button" type="button" data-action="delete-report" data-report-id="{{ report.id }}">删除报告</button>
+                        </div>
+                        <div class="form-message report-card-message" data-role="report-card-message"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="report-pagination-bar" data-role="report-pagination-bar">
+                    {% if pagination.has_prev %}
+                    <a
+                        class="button button-secondary"
+                        data-role="report-prev-page"
+                        href="{{ url_for('report_pages.index', page=pagination.prev_page, feature_key=selected_feature_key, keyword=selected_keyword, sort_by=selected_sort_by, start_date=selected_start_date, end_date=selected_end_date) }}"
+                    >
+                        上一页
+                    </a>
+                    {% else %}
+                    <span class="button button-secondary report-pagination-button is-disabled" data-role="report-prev-page">上一页</span>
+                    {% endif %}
+
+                    <div class="report-pagination-status" data-role="report-pagination-status">
+                        <span>你正在查看第 <strong data-role="report-current-page-inline">{{ pagination.page }}</strong> 页</span>
+                    </div>
+
+                    {% if pagination.has_next %}
+                    <a
+                        class="button button-secondary"
+                        data-role="report-next-page"
+                        href="{{ url_for('report_pages.index', page=pagination.next_page, feature_key=selected_feature_key, keyword=selected_keyword, sort_by=selected_sort_by, start_date=selected_start_date, end_date=selected_end_date) }}"
+                    >
+                        下一页
+                    </a>
+                    {% else %}
+                    <span class="button button-secondary report-pagination-button is-disabled" data-role="report-next-page">下一页</span>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="jd-empty-state usage-empty-state" data-role="report-empty-state">
+                    <div>
+                        <h3>{% if selected_keyword or selected_feature_key or selected_start_date or selected_end_date %}没有找到匹配的报告{% else %}还没有历史报告{% endif %}</h3>
+                        <p>
+                            {% if selected_keyword or selected_feature_key or selected_start_date or selected_end_date %}
+                            可以尝试更换关键词、取消筛选，或者回到工作台继续生成新的求职报告。
+                            {% else %}
+                            先去使用任意一个 AI 核心功能，系统会自动把结果保存成历史报告。
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <template data-role="report-empty-state-template">
+                    <div class="jd-empty-state usage-empty-state" data-role="report-empty-state">
+                        <div>
+                            <h3>{% if selected_keyword or selected_feature_key or selected_start_date or selected_end_date %}没有找到匹配的报告{% else %}还没有历史报告{% endif %}</h3>
+                            <p>
+                                {% if selected_keyword or selected_feature_key or selected_start_date or selected_end_date %}
+                                可以尝试更换关键词、取消筛选，或者回到工作台继续生成新的求职报告。
+                                {% else %}
+                                先去使用任意一个 AI 核心功能，系统会自动把结果保存成历史报告。
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </template>
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}
